@@ -1,0 +1,26 @@
+Package: ProbStab
+Type: Package
+Title: Probabilistic Stability, Performance, and Risk Analysis for Genotypes
+Version: 0.1.0
+Author: Mohammadreza Shiri <mohammadrezashiri52@gmail.com>
+Maintainer: Mohammadreza Shiri <mohammadrezashiri52@gmail.com>
+Description: A comprehensive toolkit for analyzing genotype performance across multiple environments. It uses a machine learning pipeline (Random Forest) to generate probabilistic predictions and prediction intervals. Key features include stability analysis using a bootstrapped version of Shukla's stability variance, risk assessment, confidence interval estimation, and potential evaluation for genotype selection.
+License: MIT + file LICENSE
+Encoding: UTF-8
+RoxygenNote: 7.3.2
+Imports:
+    dplyr,
+    caret,
+    ranger,
+    foreach,
+    doParallel,
+    knitr,
+    ggplot2,
+    tidyr,
+    tibble,
+    gridExtra,
+    ggrepel,
+    progress,
+    agricolae
+Suggests: 
+    testthat (>= 3.0.0)
