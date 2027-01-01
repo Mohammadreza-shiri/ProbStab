@@ -1,0 +1,111 @@
+# ProbStab Usage Example
+
+## 1. Input Data Format
+
+Both training and analysis datasets must be tab-delimited text files (`.txt`) with a header row and exactly four columns in the following order:
+
+1. `environment`: Experimental environment.
+2. `rep`: Replication number.
+3. `genotype`: Genotype identifier.
+4. `yield`: Observed yield.
+
+Both datasets must follow the same column structure.
+
+Example:
+
+```text
+environment rep genotype yield
+Karaj       1   G1       12.5
+Karaj       1   G2       13.2
+Karaj       2   G1       11.8
+Karaj       2   G2       13.5
+```
+
+## 2. Load the Package
+
+```r
+library(ProbStab)
+```
+
+## 3. Load Your Data
+
+```r
+met_data <- load_data(
+  training_path = "C:/Users/mshiri/Desktop/maize1.txt",
+  analysis_path = "C:/Users/mshiri/Desktop/maize2.txt"
+)
+```
+
+## 4. Run the Modeling and Analysis Pipeline
+
+```r
+analysis_results <- ml_tcp_pipe(
+  df_train = met_data$train,
+  df_analysis = met_data$analysis,
+  mtry_values = c(1, 2),
+  node_size_values = c(3, 5, 10),
+  cv_folds = 5,
+  num_trees = 1000
+)
+
+print(analysis_results$hyperparameters)
+print(analysis_results$training_performance)
+print(analysis_results$analysis_comparison_sample)
+print(analysis_results$analysis_summary_stats)
+print(analysis_results$analysis_density_plot)
+```
+
+## 5. Run the Stability Analysis Pipeline
+
+```r
+stability_results <- prob_stab_pipe(
+  model_results = analysis_results,
+  boot_reps = 1000,
+  top_geno_frac = 0.15
+)
+
+print(stability_results$final_summary_table_kable)
+print(stability_results$plot_yield)
+print(stability_results$plot_prob_performance)
+print(stability_results$plot_prob_stability)
+print(stability_results$plot_prob_joint)
+print(stability_results$plot_Superior_performance_prob_vs_Superior_stability_prob)
+```
+
+## 6. Run the Risk and Potential Analysis Pipeline
+
+```r
+risk_potential_results <- risk_potential_pipe(
+  model_results = analysis_results,
+  boot_reps_ci = 1000
+)
+
+print(risk_potential_results$risk_summary_table)
+print(risk_potential_results$potential_summary_table)
+```
+
+## 7. Generate Supplementary Visualizations
+
+```r
+ci_results <- ci_perf_pipe(
+  model_results = analysis_results,
+  stability_results = stability_results,
+  boot_reps_ci = 1000
+)
+
+print(ci_results$plot_ci)
+```
+
+## 8. Perform Classical ANOVA on Observed Data
+
+```r
+classical_anova_results <- perform_anova(
+  observed_data = met_data$analysis
+)
+
+print(classical_anova_results$anova_table_kable)
+
+if (!is.null(classical_anova_results$lsd_groups_kable)) {
+  print(classical_anova_results$lsd_groups_kable)
+}
+```
