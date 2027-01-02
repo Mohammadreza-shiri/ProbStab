@@ -72,7 +72,7 @@ ml_tcp_pipe <- function(df_train, df_analysis,
   density_data <- df_analysis %>% select(yield, predicted_yield) %>% pivot_longer(cols = everything(), names_to = "DataType", values_to = "Yield") %>% mutate(DataType = ifelse(DataType == "yield", "Observed", "Predicted"))
   p_density <- ggplot(density_data, aes(x = Yield, fill = DataType)) + geom_density(alpha = 0.7) + scale_fill_manual(values = c("Observed" = "skyblue", "Predicted" = "salmon")) + labs(title = "Density plot of the Observed data vs. Predicted Yields on Analysis Data", x = "Yield", y = "Density", fill = "Data Type") + theme_minimal(base_size = 14)
 
-  return(list(
+    results <- list(
     hyperparameters = kable(final_hyperparams_table, format = "pipe", caption = "Table: Final Hyperparameters"),
     training_performance = kable(train_metrics, format = "pipe", digits = 4, caption = "Table: Model Evaluation on Training Data"),
     analysis_comparison_sample = kable(head(comparison_table, 15), format = "pipe", caption = "Table: Sample Comparison of Observed vs. Predicted Yields"),
@@ -82,5 +82,9 @@ ml_tcp_pipe <- function(df_train, df_analysis,
     best_params = best_params,
     df_train = df_train,
     df_analysis = df_analysis
-  ))
+  )
+
+  assign("analysis_results", results, envir = parent.frame())
+
+  return(results)
 }
